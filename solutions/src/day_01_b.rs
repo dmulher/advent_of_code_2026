@@ -7,24 +7,26 @@ pub fn main(contents: String) -> u64 {
 }
 
 fn get_ids(contents: String) -> u64 {
-  let id_map = contents
+  let bottom_3 = contents
     .lines()
     .map(str_to_id)
-    .fold(HashMap::new(), count_ids);
-  let bottom_3 = id_map.iter().fold([(0u16, 0u8), (0u16, 0u8), (0u16, 0u8)], |mut acc, (id, val)| {
-    if val < &acc[2].1 || acc[2].1 == 0 {
-      acc[2] = (*id, *val);
-    }
-    if val < &acc[1].1 || acc[1].1 == 0 {
-      acc[2] = acc[1];
-      acc[1] = (*id, *val);
-    }
-    if val < &acc[0].1 || acc[0].1 == 0 {
-      acc[1] = acc[0];
-      acc[0] = (*id, *val);
-    }
-    acc
-  });
+    .fold(HashMap::new(), count_ids)
+    .into_iter()
+    .fold([(0u16, 0u8), (0u16, 0u8), (0u16, 0u8)], |mut acc, (id, val)| {
+      let new_val = (id, val);
+      if val < acc[2].1 || acc[2].1 == 0 {
+        acc[2] = new_val;
+      }
+      if val < acc[1].1 || acc[1].1 == 0 {
+        acc[2] = acc[1];
+        acc[1] = new_val;
+      }
+      if val < acc[0].1 || acc[0].1 == 0 {
+        acc[1] = acc[0];
+        acc[0] = new_val;
+      }
+      acc
+    });
   (bottom_3[0].0 as u64) * (bottom_3[1].0 as u64) * (bottom_3[2].0 as u64)
 }
 

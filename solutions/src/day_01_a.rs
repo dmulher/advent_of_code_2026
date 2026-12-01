@@ -6,30 +6,33 @@ extern crate test;
 // but this brought the bench up from 36,000ns to 44,500ns.
 // I am sure there is a smarter way of doing it than this, but
 // this is all I got for tonight.
+// Current bench: ~30,500-31,000
 
 pub fn main(contents: String) -> u64 {
   get_ids(contents)
 }
 
 fn get_ids(contents: String) -> u64 {
-  let id_map = contents
+  let top_3 = contents
     .lines()
     .map(str_to_id)
-    .fold(HashMap::new(), count_ids);
-  let top_3 = id_map.iter().fold([(0u16, 0u8), (0u16, 0u8), (0u16, 0u8)], |mut acc, (id, val)| {
-    if val > &acc[2].1 {
-      acc[2] = (*id, *val);
-    }
-    if val > &acc[1].1 {
-      acc[2] = acc[1];
-      acc[1] = (*id, *val);
-    }
-    if val > &acc[0].1 {
-      acc[1] = acc[0];
-      acc[0] = (*id, *val);
-    }
-    acc
-  });
+    .fold(HashMap::new(), count_ids)
+    .into_iter()
+    .fold([(0u16, 0u8), (0u16, 0u8), (0u16, 0u8)], |mut acc, (id, val)| {
+      let new_val = (id, val);
+      if val > acc[2].1 {
+        acc[2] = new_val;
+      }
+      if val > acc[1].1 {
+        acc[2] = acc[1];
+        acc[1] = new_val;
+      }
+      if val > acc[0].1 {
+        acc[1] = acc[0];
+        acc[0] = new_val;
+      }
+      acc
+    });
   (top_3[0].0 as u64) * (top_3[1].0 as u64) * (top_3[2].0 as u64)
 }
 
