@@ -6,14 +6,6 @@ pub fn main(contents: String) -> u64 {
   get_ids(contents)
 }
 
-#[derive(Debug)]
-struct Ids {
-  id_map: HashMap<u16, u8>,
-  first: u16,
-  second: u16,
-  third: u16
-}
-
 fn get_ids(contents: String) -> u64 {
   let id_map = contents
     .lines()
