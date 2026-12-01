@@ -2,6 +2,11 @@ use std::collections::HashMap;
 
 extern crate test;
 
+// I tried to calculate the top 3 at the same time as the fold
+// but this brought the bench up from 36,000ns to 44,500ns.
+// I am sure there is a smarter way of doing it than this, but
+// this is all I got for tonight.
+
 pub fn main(contents: String) -> u64 {
   get_ids(contents)
 }
