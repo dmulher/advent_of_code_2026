@@ -34,7 +34,9 @@ fn count_ids(contents: String) -> [u8; 999] {
 }
 
 fn get_highest_3(highest_3: [(u16, u8); 3], next_val: (usize, u8)) -> [(u16, u8); 3] {
-  if next_val.1 > highest_3[0].1 {
+  if next_val.1 == 0 {
+    highest_3
+  } else if next_val.1 > highest_3[0].1 {
     [(next_val.0 as u16, next_val.1), highest_3[0], highest_3[1]]
   } else if next_val.1 > highest_3[1].1 {
     [highest_3[0], (next_val.0 as u16, next_val.1), highest_3[1]]
