@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 extern crate test;
 
+// Current bench: ~30,000-31,500
+
 pub fn main(contents: String) -> u64 {
   get_ids(contents)
 }

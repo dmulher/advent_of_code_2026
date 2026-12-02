@@ -6,7 +6,7 @@ extern crate test;
 // but this brought the bench up from 36,000ns to 44,500ns.
 // I am sure there is a smarter way of doing it than this, but
 // this is all I got for tonight.
-// Current bench: ~30,500-31,000
+// Current bench: ~30,200-30,800
 
 pub fn main(contents: String) -> u64 {
   get_ids(contents)
@@ -27,6 +27,7 @@ fn str_to_id(line: &str) -> u16 {
 }
 
 fn count_ids(mut track: HashMap<u16, u8>, id: u16) -> HashMap<u16, u8> {
+  // Massive performance loss if we do this without mutation (>80,000ns)
   track.entry(id).and_modify(|val| *val += 1).or_insert(1);
   track
 }
