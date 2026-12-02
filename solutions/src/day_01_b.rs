@@ -1,40 +1,47 @@
-use std::collections::HashMap;
-
 extern crate test;
 
-// Current bench: ~30,000-31,500
+// Current bench: ~2,700ns
 
 pub fn main(contents: String) -> u64 {
   get_ids(contents)
 }
 
 fn get_ids(contents: String) -> u64 {
-  let bottom_3 = contents
-    .lines()
-    .map(str_to_id)
-    .fold(HashMap::new(), count_ids)
+  let id_counts = count_ids(contents);
+  let bottom_3 = id_counts
     .into_iter()
+    .enumerate()
     .fold([(0u16, 0u8), (0u16, 0u8), (0u16, 0u8)], get_lowest_3);
   (bottom_3[0].0 as u64) * (bottom_3[1].0 as u64) * (bottom_3[2].0 as u64)
 }
 
-fn str_to_id(line: &str) -> u16 {
-  line.parse::<u16>().unwrap_or(0u16)
+fn count_ids(contents: String) -> [u8; 999] {
+  let mut id_counts = [0u8; 999];
+  let mut id: usize = 0usize;
+  contents
+    .as_bytes()
+    .into_iter()
+    .for_each(|b| {
+      if *b == b'\n' {
+        id_counts[id as usize] += 1;
+        id = 0usize;
+      } else {
+        id = id*10 + (b - b'0') as usize;
+      }
+    });
+  if id != 0usize { id_counts[id] += 1; };
+  id_counts
 }
 
-fn count_ids(mut track: HashMap<u16, u8>, id: u16) -> HashMap<u16, u8> {
-  track.entry(id).and_modify(|val| *val += 1).or_insert(1);
-  track
-}
-
-// Minor performance drop to do this without mutation
-fn get_lowest_3(lowest_3: [(u16, u8); 3], next_val: (u16, u8)) -> [(u16, u8); 3] {
-  if next_val.1 < lowest_3[0].1 || lowest_3[0].1 == 0 {
-    [next_val, lowest_3[0], lowest_3[1]]
+fn get_lowest_3(lowest_3: [(u16, u8); 3], next_val: (usize, u8)) -> [(u16, u8); 3] {
+  if next_val.1 == 0 {
+    lowest_3
+  } else if next_val.1 < lowest_3[0].1 || lowest_3[0].1 == 0 {
+    [(next_val.0 as u16, next_val.1), lowest_3[0], lowest_3[1]]
   } else if next_val.1 < lowest_3[1].1 || lowest_3[1].1 == 0 {
-    [lowest_3[0], next_val, lowest_3[1]]
+    [lowest_3[0], (next_val.0 as u16, next_val.1), lowest_3[1]]
   } else if next_val.1 < lowest_3[2].1 || lowest_3[2].1 == 0 {
-    [lowest_3[0], lowest_3[1], next_val]
+    [lowest_3[0], lowest_3[1], (next_val.0 as u16, next_val.1)]
   } else {
     lowest_3
   }
