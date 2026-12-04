@@ -1,44 +1,48 @@
 extern crate test;
 
+// Current benchmark: ~12,500-13,000ns
+
 pub fn main(contents: String) -> u16 {
   count_squares(contents)
 }
 
+
+#[derive(Debug)]
+struct Map<'a> {
+  bytes: &'a [u8],
+  width: usize,
+}
+
+impl Map<'_> {
+  fn is_tree(&self, x: &usize, y: &usize) -> bool {
+    self.bytes[y * (self.width + 1) + x] == b'#'
+  }
+}
+
 fn count_squares(contents: String) -> u16 {
-  let mut trees_in_rows: Vec<Vec<usize>> = vec![];
-  let mut working_row: Vec<usize> = vec![];
-  let mut row = 0;
-  let mut col = 0;
+  let bytes = contents.as_bytes();
+  let width = bytes.iter().position(|&b| b == b'\n').unwrap_or(bytes.len());
+  let map = Map { bytes, width };
   let mut total: u16 = 0;
-  contents
-    .as_bytes()
-    .into_iter()
-    .for_each(|c| {
-      if *c == b'\n' {
-        row += 1;
-        col = 0;
-        trees_in_rows.push(working_row.clone());
-        working_row = vec![];
-      } else {
-        if *c == b'#' {
-          if col > 0 && row > 0 {
-            working_row.iter().for_each(|c| {
-              let square_length = col - c;
-              if square_length > row {
-                return;
-              }
-              let r = row - square_length;
-              if trees_in_rows[r].contains(&col) && trees_in_rows[r].contains(&c) {
-                total += 1;
-              }
-            });
+  bytes
+    .chunks(width + 1)
+    .enumerate()
+    .for_each(|(y, row)| {
+      let mut trees_in_row: Vec<usize> = Vec::with_capacity(width);
+      row
+        .into_iter()
+        .take(width)
+        .enumerate()
+        .for_each(|(x, cell)| {
+          if map.is_tree(&x, &y) {
+            total += trees_in_row
+              .iter()
+              .filter(|c| x - *c <= y && map.is_tree(c, &(y - (x - *c))) && map.is_tree(&x, &(y - (x - *c))))
+              .count() as u16;
+            trees_in_row.push(x);
           }
-          working_row.push(col);
-        }
-        col += 1;
-      }
+        });
     });
-  println!("{:?}", trees_in_rows);
   total
 }
 
