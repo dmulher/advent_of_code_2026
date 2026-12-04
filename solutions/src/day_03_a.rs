@@ -1,6 +1,6 @@
 extern crate test;
 
-// Current benchmark: ~12,500-13,000ns
+// Current benchmark: ~10,000-12,000ns
 
 pub fn main(contents: String) -> u16 {
   count_squares(contents)
@@ -34,7 +34,7 @@ fn count_squares(contents: String) -> u16 {
         .take(width)
         .enumerate()
         .for_each(|(x, cell)| {
-          if map.is_tree(&x, &y) {
+          if *cell == b'#' {
             total += trees_in_row
               .iter()
               .filter(|c| x - *c <= y && map.is_tree(c, &(y - (x - *c))) && map.is_tree(&x, &(y - (x - *c))))
