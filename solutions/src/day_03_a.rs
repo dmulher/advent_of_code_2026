@@ -1,6 +1,6 @@
 extern crate test;
 
-// Current benchmark: ~6,500-8,500ns
+// Current bench: ~6,500-8,500ns
 
 pub fn main(contents: String) -> u16 {
   count_squares(contents)

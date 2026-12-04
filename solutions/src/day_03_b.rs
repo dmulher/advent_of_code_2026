@@ -1,60 +1,62 @@
 extern crate test;
 
-pub fn main(contents: String) -> u32 {
+// Current bench: ~900,000-950,000
+
+pub fn main(contents: String) -> u16 {
   count_squares(contents)
 }
 
-fn count_squares(contents: String) -> u32 {
-  let mut trees_in_rows: Vec<Vec<usize>> = vec![];
-  let mut working_row: Vec<usize> = vec![];
-  let mut row = 0;
-  let mut col = 0;
-  let mut total: u32 = 0;
-  let mut width = 0;
-  contents
-    .as_bytes()
-    .into_iter()
-    .for_each(|c| {
-      if *c == b'\n' {
-        if width == 0 {
-          width = col + 1;
-        }
-        row += 1;
-        col = 0;
-        trees_in_rows.push(working_row.clone());
-        working_row = vec![];
-      } else {
-        if *c == b'#' {
-          if col > 0 && row > 0 {
-            for i in 0..row {
-              for j in 0..col {
-                // (i, j) is the skewed bottom-left corner
-                // assuming we are always working with the bottom-right, with lowest taking priority
-                // We are going to keep the normal check for axis aligned squares, so ignore straight up and left
-                if trees_in_rows[i].contains(&j) {
-                  let y = row - i;
-                  let x = col - j;
-                  if x <= i && col + y < width && trees_in_rows[i - x].contains(&(j + y)) && trees_in_rows[row - x].contains(&(col + y)) {
-                    total += 1;
-                  }
-                }
-              }
-            }
-            working_row.iter().for_each(|c| {
-              let square_length = col - c;
-              if square_length > row {
-                return;
-              }
-              let r = row - square_length;
-              if trees_in_rows[r].contains(&col) && trees_in_rows[r].contains(&c) {
-                total += 1;
-              }
-            });
+#[derive(Debug)]
+struct Map<'a> {
+  bytes: &'a [u8],
+  width: usize,
+}
+
+impl Map<'_> {
+  fn is_tree(&self, x: usize, y: usize) -> bool {
+    self.bytes[y * (self.width + 1) + x] == b'#'
+  }
+}
+
+fn count_squares(contents: String) -> u16 {
+  let bytes = contents.as_bytes();
+  let width = bytes.iter().position(|&b| b == b'\n').unwrap_or(bytes.len());
+  let map = Map { bytes, width };
+  let mut total: u16 = 0;
+  let mut trees_in_rows: Vec<Vec<usize>> = Vec::with_capacity(width);
+  bytes
+    .chunks(width + 1)
+    .enumerate()
+    .for_each(|(y, row)| {
+      let mut trees_in_row: Vec<usize> = Vec::with_capacity(width);
+      row
+        .into_iter()
+        .take(width)
+        .enumerate()
+        .for_each(|(x, cell)| {
+          if *cell == b'#' {
+            total += trees_in_row
+              .iter()
+              .filter(|c| x - *c <= y && map.is_tree(**c, y - (x - *c)) && map.is_tree(x, y - (x - *c)))
+              .count() as u16;
+            total += trees_in_rows
+              .iter()
+              .enumerate()
+              .map(|(bl_y, row)| row
+                .iter()
+                .filter(|bl_x| x > **bl_x && y > bl_y)
+                .filter(|bl_x| {
+                  let x_displacement = x - *bl_x;
+                  let y_displacement = y - bl_y;
+                  x_displacement <= bl_y && x + y_displacement < width && map.is_tree(*bl_x + y_displacement, bl_y - x_displacement) && map.is_tree(x + y_displacement, y - x_displacement)
+                })
+                .count()
+              )
+              .sum::<usize>() as u16;
+            trees_in_row.push(x);
           }
-          working_row.push(col);
-        }
-        col += 1;
-      }
+        });
+      trees_in_rows.push(trees_in_row);
     });
   total
 }
@@ -70,9 +72,9 @@ mod tests {
 
   #[test]
   fn test_day_03_b() {
-    const EXAMPLE_ANSWER: Option<u32> = Some(6);
-    const ANSWER: Option<u32> = Some(1594);
-    match utils::run_method::<u32>(&main, DAY, PART, (EXAMPLE_ANSWER, ANSWER)) {
+    const EXAMPLE_ANSWER: Option<u16> = Some(6);
+    const ANSWER: Option<u16> = Some(1594);
+    match utils::run_method::<u16>(&main, DAY, PART, (EXAMPLE_ANSWER, ANSWER)) {
       Err(message) => panic!("{}", message),
       Ok(val) if ANSWER.is_none() => println!("Answer for day {DAY}-{} = {val}", PART.lower_name()),
       _ => (),
