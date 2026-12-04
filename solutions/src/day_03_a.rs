@@ -6,7 +6,6 @@ pub fn main(contents: String) -> u16 {
   count_squares(contents)
 }
 
-
 #[derive(Debug)]
 struct Map<'a> {
   bytes: &'a [u8],
