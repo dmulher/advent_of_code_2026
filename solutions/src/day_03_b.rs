@@ -1,6 +1,6 @@
 extern crate test;
 
-// Current bench: ~450,000-590,000ns
+// Current bench: ~370,000-400,000ns
 
 pub fn main(contents: String) -> u16 {
   count_squares(contents)
@@ -45,7 +45,7 @@ fn count_squares(contents: String) -> u16 {
               .skip(y.saturating_sub(width - x - 1))
               .map(|(bl_y, row)| row
                 .iter()
-                .filter(|bl_x| x > **bl_x)
+                .take_while(|&&bl_x| x > bl_x)
                 .filter(|bl_x| {
                   let x_displacement = x - *bl_x;
                   let y_displacement = y - bl_y;
