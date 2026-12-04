@@ -1,6 +1,6 @@
 extern crate test;
 
-// Current benchmark: ~10,000-12,000ns
+// Current benchmark: ~6,500-8,500ns
 
 pub fn main(contents: String) -> u16 {
   count_squares(contents)
@@ -24,11 +24,12 @@ fn count_squares(contents: String) -> u16 {
   let width = bytes.iter().position(|&b| b == b'\n').unwrap_or(bytes.len());
   let map = Map { bytes, width };
   let mut total: u16 = 0;
+  let mut trees_in_row: Vec<usize> = Vec::with_capacity(width);
   bytes
     .chunks(width + 1)
     .enumerate()
     .for_each(|(y, row)| {
-      let mut trees_in_row: Vec<usize> = Vec::with_capacity(width);
+      trees_in_row.clear();
       row
         .into_iter()
         .take(width)
