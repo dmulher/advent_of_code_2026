@@ -20,22 +20,25 @@ fn count_squares(contents: String) -> u16 {
         trees_in_rows.push(working_row.clone());
         working_row = vec![];
       } else {
-        if *c == b'#' && col > 0 && row > 0 {
-          working_row.iter().for_each(|c| {
-            let square_length = col - c;
-            if square_length > row {
-              return;
-            }
-            let r = row - square_length;
-            if trees_in_rows[r].contains(&col) && trees_in_rows[r].contains(&c) {
-              total += 1;
-            }
-          });
+        if *c == b'#' {
+          if col > 0 && row > 0 {
+            working_row.iter().for_each(|c| {
+              let square_length = col - c;
+              if square_length > row {
+                return;
+              }
+              let r = row - square_length;
+              if trees_in_rows[r].contains(&col) && trees_in_rows[r].contains(&c) {
+                total += 1;
+              }
+            });
+          }
           working_row.push(col);
         }
         col += 1;
       }
     });
+  println!("{:?}", trees_in_rows);
   total
 }
 
