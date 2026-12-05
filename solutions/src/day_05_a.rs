@@ -2,6 +2,8 @@ use std::collections::HashSet;
 
 extern crate test;
 
+// Current bench: ~19,000-20,000ns
+
 pub fn main(contents: String) -> u64 {
   get_microwave_buttons(contents)
 }
