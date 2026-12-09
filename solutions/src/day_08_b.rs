@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 extern crate test;
 
+// Current bench: ~3,200-3,400ns
+
 pub fn main(contents: String) -> String {
   get_password(contents)
 }
