@@ -1,22 +1,4 @@
-use std::collections::HashMap;
-
 extern crate test;
-
-#[derive(Debug, Clone, Copy)]
-enum Direction {
-  Left,
-  Up,
-  Right,
-  Down,
-}
-
-#[derive(Debug, Clone, Copy)]
-enum Pipe {
-  Zero,
-  One(Direction),
-  Two(Direction, Direction),
-  Block,
-}
 
 const UP_OBSTRUCTIONS: [u8; 4] = [b'#', b'J', b'L', b'-'];
 const DOWN_OBSTRUCTIONS: [u8; 4] = [b'#', b'7', b'F', b'-'];
@@ -81,12 +63,18 @@ fn update_pipe(pipes: &mut [u8], idx: usize, width: usize, height: usize, origin
     _ => c,
   };
   pipes[idx] = new_thing;
-  if new_thing != c || origin_idx == idx {
+  if new_thing != c {
     if !obstruction_top {
       update_pipe(pipes, idx - width, width, height, origin_idx);
     }
+    if !obstruction_bot && origin_idx > idx + width {
+      update_pipe(pipes, idx + width, width, height, origin_idx);
+    }
     if !obstruction_left {
       update_pipe(pipes, idx - 1, width, height, origin_idx);
+    }
+    if !obstruction_right && origin_idx > idx + 1 {
+      update_pipe(pipes, idx + 1, width, height, origin_idx);
     }
   }
 }
@@ -103,7 +91,7 @@ mod tests {
   #[test]
   fn test_day_09_a() {
     const EXAMPLE_ANSWER: Option<u64> = Some(1853455);
-    const ANSWER: Option<u64> = None;
+    const ANSWER: Option<u64> = Some(8023509727);
     match utils::run_method::<u64>(&main, DAY, PART, (EXAMPLE_ANSWER, ANSWER)) {
       Err(message) => panic!("{}", message),
       Ok(val) if ANSWER.is_none() => println!("Answer for day {DAY}-{} = {val}", PART.lower_name()),
@@ -111,9 +99,9 @@ mod tests {
     }
   }
 
-  #[bench]
-  fn bench_day_09_a(b: &mut Bencher) {
-    let input = read_file_to_string(utils::get_file_name(DAY, None).as_str());
-    b.iter(|| main(input.clone()));
-  }
+  // #[bench]
+  // fn bench_day_09_a(b: &mut Bencher) {
+  //   let input = read_file_to_string(utils::get_file_name(DAY, None).as_str());
+  //   b.iter(|| main(input.clone()));
+  // }
 }
