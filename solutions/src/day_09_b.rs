@@ -106,6 +106,10 @@ fn get_obstructions_and_connections(pipes: &[u8], idx: usize, width: usize, heig
 
 fn attempt_pipe(pipes: &mut [u8], idx: usize, width: usize, height: usize) -> bool {
   // TODO: Damn it, we have to make it one continuous circuit, this just repairs it.
+  // What we could do is seperate the chunks of '.' into a Vec<Vec<usize>>
+  // Then we could do a map of attempt_pipe on each chunk, which would return an iterator of possible combos
+  // We add a filter to make sure those individual chunks do not contain a loop on their own
+  // Then we iterate over all the combinations until we find one that does the full loop
   if pipes[idx] != b'.' {
     return true;
   }
